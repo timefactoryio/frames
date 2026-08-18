@@ -15,47 +15,65 @@ import (
 )
 
 type Fx struct {
-	Pathless *pathless.Pathless
-	*frame.Frames
-	*panel.Panels
+	pathless *pathless.Pathless
+	frame    *frame.Frames
+	panel    *panel.Panels
+}
+
+func NewFx(p *pathless.Pathless) *Fx {
+	return &Fx{
+		pathless: p,
+		frame:    frame.NewFrames(),
+		panel:    panel.NewPanels(),
+	}
 }
 
 func (f *Fx) Home(logo, heading string) error {
-	tmpl := template.Must(template.New("home").Parse(f.Frames.Home))
+	tmpl := template.Must(template.New("home").Parse(f.frame.Home))
 	var buf bytes.Buffer
 	if err := tmpl.Execute(&buf, map[string]any{
-		"LOGO":    f.Logo(logo),
+		"LOGO":    f.logo(logo),
 		"HEADING": heading,
 	}); err != nil {
 		return err
 	}
-	f.frames = append(f.frames, f.build(buf.String()))
+	f.pathless.Frame(buf.String())
 	return nil
 }
 
-func (f *Fx) Logo(path string) template.HTML {
-	remote := strings.HasPrefix(path, "http://") || strings.HasPrefix(path, "https://")
+func (f *Fx) logo(path string) template.HTML {
+	remote := strings.HasPrefix(path, "http://") ||
+		strings.HasPrefix(path, "https://")
 	ext := filepath.Ext(path)
 	alt := strings.TrimSuffix(filepath.Base(path), ext)
 
-	if !remote || strings.ToLower(ext) == ".svg" {
-		if entries, err := f.Input.String(path); err == nil && len(entries) == 1 {
-			entry := entries[0]
-			if entry.Type == "image/svg+xml" {
-				return template.HTML(string(entry.Data))
-			}
-			name := filepath.Base(path)
-			f.Route(name, Output{entries})
-			return template.HTML(fmt.Sprintf(`<img data-src="%s" alt="%s">`,
-				html.EscapeString(name), html.EscapeString(alt)))
+	if strings.EqualFold(ext, ".svg") {
+		if entries, err := f.pathless.Input(path); err == nil && len(entries) == 1 &&
+			entries[0].Type == "image/svg+xml" {
+			return template.HTML(string(entries[0].Data))
 		}
 	}
-	return template.HTML(fmt.Sprintf(`<img src="%s" alt="%s">`,
-		html.EscapeString(path), html.EscapeString(alt)))
+
+	if !remote {
+		if entries, err := f.pathless.Input(path, true); err == nil && len(entries) == 1 {
+			name := entries[0].Name
+			return template.HTML(fmt.Sprintf(
+				`<img data-src="%s" alt="%s">`,
+				html.EscapeString(name),
+				html.EscapeString(alt),
+			))
+		}
+	}
+
+	return template.HTML(fmt.Sprintf(
+		`<img src="%s" alt="%s">`,
+		html.EscapeString(path),
+		html.EscapeString(alt),
+	))
 }
 
 func (f *Fx) Text(path string) error {
-	entries, err := f.Input.String(path)
+	entries, err := f.pathless.Input(path)
 	if err != nil {
 		return err
 	}
@@ -66,34 +84,33 @@ func (f *Fx) Text(path string) error {
 	if err := markdown.New("").Convert(entries[0].Data, &md); err != nil {
 		return err
 	}
-	tmpl := template.Must(template.New("text").Parse(f.z.Templates.Frames.Text))
+	tmpl := template.Must(template.New("text").Parse(f.frame.Text))
 	var buf bytes.Buffer
 	if err := tmpl.Execute(&buf, map[string]any{
 		"MARKDOWN": template.HTML(md.String()),
 	}); err != nil {
 		return err
 	}
-	f.frames = append(f.frames, f.build(buf.String()))
+	f.pathless.Frame(buf.String())
 	return nil
 }
 
 func (f *Fx) Slides(dir string) error {
-	entries, err := f.Input.String(dir)
+	_, err := f.pathless.Input(dir, true)
 	if err != nil {
 		return err
 	}
 	base := filepath.Base(dir)
-	f.Route(base, Output{entries})
-	tmpl := template.Must(template.New("slides").Parse(f.z.Templates.Frames.Slides))
+	tmpl := template.Must(template.New("slides").Parse(f.frame.Slides))
 	var buf bytes.Buffer
 	if err := tmpl.Execute(&buf, map[string]string{"PREFIX": base}); err != nil {
 		return err
 	}
-	f.frames = append(f.frames, f.build(buf.String()))
+	f.pathless.Frame(buf.String())
 	return nil
 }
 
 // Keyboard builds the default keyboard panel frame from Zero's embedded panel HTML.
 func (f *Fx) Keyboard() {
-	f.panels = append(f.panels, f.build(f.Panel.Keyboard))
+	f.pathless.Frame(f.panel.Keyboard, true)
 }
