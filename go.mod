@@ -1,10 +1,10 @@
 module github.com/timefactoryio/frames
 
-go 1.26.6
+go 1.27.0
 
 require (
 	github.com/timefactoryio/markdown v0.0.5
-	github.com/timefactoryio/pathless v0.10.11
+	github.com/timefactoryio/pathless v0.10.13
 )
 
 require (

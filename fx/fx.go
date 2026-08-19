@@ -28,17 +28,18 @@ func NewFx(p *pathless.Pathless) *Fx {
 	}
 }
 
-func (f *Fx) Home(logo, heading string) error {
+func (f *Fx) Home(logo, heading string) {
 	tmpl := template.Must(template.New("home").Parse(f.frame.Home))
 	var buf bytes.Buffer
 	if err := tmpl.Execute(&buf, map[string]any{
 		"LOGO":    f.logo(logo),
 		"HEADING": heading,
 	}); err != nil {
-		return err
+		panic(err)
 	}
-	f.pathless.Frame(buf.String())
-	return nil
+	if err := f.pathless.Frame(buf.String()); err != nil {
+		panic(err)
+	}
 }
 
 func (f *Fx) logo(path string) template.HTML {
@@ -72,42 +73,44 @@ func (f *Fx) logo(path string) template.HTML {
 	))
 }
 
-func (f *Fx) Text(path string) error {
-	entries, err := f.pathless.Input(path)
+func (f *Fx) Text(path string) {
+	text, err := f.pathless.Input(path)
 	if err != nil {
-		return err
+		panic(err)
 	}
-	if len(entries) != 1 {
-		return fmt.Errorf("text %q: expected one entry, got %d", path, len(entries))
+	if len(text) != 1 {
+		panic(fmt.Errorf("text %q: expected one entry, got %d", path, len(text)))
 	}
 	var md bytes.Buffer
-	if err := markdown.New("").Convert(entries[0].Data, &md); err != nil {
-		return err
+	if err := markdown.New("").Convert(text[0].Data, &md); err != nil {
+		panic(err)
 	}
 	tmpl := template.Must(template.New("text").Parse(f.frame.Text))
 	var buf bytes.Buffer
 	if err := tmpl.Execute(&buf, map[string]any{
 		"MARKDOWN": template.HTML(md.String()),
 	}); err != nil {
-		return err
+		panic(err)
 	}
-	f.pathless.Frame(buf.String())
-	return nil
+	if err := f.pathless.Frame(buf.String()); err != nil {
+		panic(err)
+	}
 }
 
-func (f *Fx) Slides(dir string) error {
+func (f *Fx) Slides(dir string) {
 	_, err := f.pathless.Input(dir, true)
 	if err != nil {
-		return err
+		panic(err)
 	}
 	base := filepath.Base(dir)
 	tmpl := template.Must(template.New("slides").Parse(f.frame.Slides))
 	var buf bytes.Buffer
 	if err := tmpl.Execute(&buf, map[string]string{"PREFIX": base}); err != nil {
-		return err
+		panic(err)
 	}
-	f.pathless.Frame(buf.String())
-	return nil
+	if err := f.pathless.Frame(buf.String()); err != nil {
+		panic(err)
+	}
 }
 
 // Keyboard builds the default keyboard panel frame from Zero's embedded panel HTML.
