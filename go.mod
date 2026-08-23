@@ -7,6 +7,8 @@ require (
 	github.com/timefactoryio/pathless v0.10.13
 )
 
+replace github.com/timefactoryio/pathless => ../pathless
+
 require (
 	github.com/alecthomas/chroma/v2 v2.27.0 // indirect
 	github.com/dlclark/regexp2/v2 v2.7.1 // indirect

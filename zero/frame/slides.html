@@ -29,8 +29,10 @@
 				this.entries = [];
 				this.index = read().get(prefix) || 0;
 				p.input.bind({
-					tapLeft: () => this.show(this.index - 1),
-					tapRight: () => this.show(this.index + 1),
+					tap: {
+						left: () => this.show(this.index - 1),
+						right: () => this.show(this.index + 1),
+					},
 					a: { down: () => this.show(this.index - 1) },
 					d: { down: () => this.show(this.index + 1) },
 				});

@@ -1,25 +1,38 @@
 <style>
 	.text {
-		overflow: hidden auto;
+		width: 100%;
 		height: 100%;
-		font-size: clamp(0.875rem, 2.3cqw, 1.1rem);
-		padding: clamp(0.75rem, 2cqw, 1.5rem);
-		max-width: 90cqw;
-		margin-inline: auto;
+		overflow: hidden auto;
+		padding: clamp(0.5rem, 2cqw, 2rem);
 		color: #f3f3f3;
-		touch-action: pan-y;
+		font-size: 1rem;
+		line-height: 1.65;
+		text-align: left;
+		overflow-wrap: break-word;
 		overscroll-behavior-y: contain;
 		scrollbar-width: none;
+	}
+	.text,
+	.text * {
+		user-select: text;
+		-webkit-user-select: text;
 	}
 	.text::-webkit-scrollbar {
 		display: none;
 	}
-	.text > :first-child {
-		margin-top: 0;
+	.text > * + * {
+		margin-top: 1em;
 	}
-	a {
-		color: inherit;
-		text-decoration: none;
+	.text > :is(h1, h2, h3, h4):not(:first-child) {
+		margin-top: 1.5em;
+	}
+	.text :is(p, li, blockquote) {
+		text-wrap: pretty;
+	}
+	.text a {
+		color: #9ecbff;
+		text-decoration: underline;
+		text-underline-offset: 0.15em;
 	}
 	.text strong {
 		color: #fff;
@@ -27,124 +40,91 @@
 	.text em {
 		color: #ccc;
 	}
+	.text h1,
+	.text h2,
+	.text h3,
+	.text h4 {
+		line-height: 1.2;
+		margin: 1.5em 0 0.5em;
+		text-wrap: balance;
+	}
+	.text h1 {
+		font-size: 2em;
+	}
+	.text h2 {
+		font-size: 1.5em;
+	}
+	.text h3 {
+		font-size: 1.2em;
+	}
+	.text blockquote {
+		border-left: 3px solid #ffffff33;
+		padding: 0.5em 1em;
+		color: #aaa;
+		font-style: italic;
+	}
+	.text :is(ul, ol) {
+		padding-left: 1.5em;
+	}
+	.text li + li {
+		margin-top: 0.35em;
+	}
 	.text img {
-		max-width: 90%;
-		max-height: 60cqh;
-		object-fit: contain;
 		display: block;
-		margin: clamp(0.75rem, 2cqw, 1.5rem) auto;
+		max-width: 100%;
+		max-height: 60cqh;
+		margin-inline: auto;
 		border-radius: 0.4em;
 	}
 	.text hr {
 		border: none;
 		border-top: 1px solid #ffffff22;
-		margin: 2em 0;
-	}
-	.text blockquote {
-		border-left: 3px solid #ffffff33;
-		margin: 1em 0;
-		padding: 0.5em 1em;
-		color: #aaa;
-		font-style: italic;
-	}
-	.text h1,
-	.text h2,
-	.text h3,
-	.text h4 {
-		font-weight: 700;
-		line-height: 1.2;
-		margin-top: 1.5em;
-		margin-bottom: 0.5em;
-		text-align: center;
-		letter-spacing: 0.01em;
-	}
-	.text h1 {
-		font-size: clamp(1.5rem, 5cqw, 2.5rem);
-		margin-top: 1em;
-		margin-bottom: 0.3em;
-	}
-	.text h2 {
-		font-size: clamp(1.2rem, 3.5cqw, 1.8rem);
-		border-bottom: 2px solid #ffffff33;
-		padding-bottom: 0.2em;
-	}
-	.text h3 {
-		font-size: clamp(1rem, 2.5cqw, 1.3rem);
-		text-align: left;
-	}
-	.text h4 {
-		font-size: clamp(0.85rem, 2cqw, 1rem);
-		text-align: left;
-	}
-	.text p {
-		font-size: clamp(0.95rem, 2.4cqw, 1.15rem);
-		margin: 1em 0;
-		line-height: 1.7;
-	}
-	.text ul,
-	.text ol {
-		margin: 0 0 1.2em 2em;
-		padding-left: 1.2em;
-		list-style-position: outside;
-	}
-	.text ul li,
-	.text ol li {
-		margin-bottom: 0.4em;
 	}
 	.text code {
+		font-family: 'Fira Mono', 'Consolas', monospace;
+		overflow-wrap: anywhere;
+	}
+	.text code:not(pre code) {
 		border: 1px solid #ffffff58;
 		padding: 0.1em 0.3em;
 		border-radius: 0.3em;
 		font-size: 0.95em;
-		font-family: 'Fira Mono', 'Consolas', monospace;
 	}
 	.text pre {
+		width: 100%;
+		overflow-x: auto;
+		overscroll-behavior-x: contain;
+		scrollbar-width: none;
+		touch-action: pan-x;
 		background: #111;
 		border: 1px solid #ffffff18;
 		border-radius: 0.4em;
-		padding: clamp(0.75rem, 2cqw, 1rem);
-		margin: 1em 0;
-		overflow-x: auto;
-		max-width: 100%;
+		padding: clamp(0.5rem, 1.5cqw, 1rem);
+		font-size: 0.9em;
+		line-height: 1.5;
+	}
+	.text pre::-webkit-scrollbar {
+		display: none;
 	}
 	.text pre code {
 		display: block;
-		background: none;
-		border: none;
-		color: inherit;
-		padding: 0;
-		border-radius: 0;
-		font-size: 1em;
-		white-space: pre;
-		overflow-x: auto;
-		max-width: 100%;
+		font-size: inherit;
+		white-space: pre-wrap;
 	}
 	.text table {
-		border-collapse: separate;
-		border-spacing: 0;
-		margin: 2em auto;
-		width: auto;
-		min-width: 10%;
-		max-width: 90%;
-		font-size: clamp(0.75rem, 1.8cqw, 1rem);
-		border-radius: 0.4em;
-		overflow: hidden;
-		background: #202020;
-		box-shadow: 0 2px 12px #0005;
+		width: 100%;
+		border-collapse: collapse;
+		font-size: 0.9em;
 	}
 	.text th,
 	.text td {
 		border: 1px solid #333;
-		padding: clamp(0.4em, 1.5cqw, 0.7em) clamp(0.6em, 2cqw, 1.2em);
+		padding: 0.55em;
 		vertical-align: middle;
+		overflow-wrap: anywhere;
 	}
 	.text th {
-		font-weight: 700;
-		text-align: center;
 		background: #232323;
-	}
-	.text td {
-		text-align: left;
 	}
 	.text tr:nth-child(even) td {
 		background: #181818;
