@@ -11,6 +11,7 @@
 		overflow-wrap: break-word;
 		overscroll-behavior-y: contain;
 		scrollbar-width: none;
+		touch-action: pan-y;
 	}
 	.text,
 	.text * {
@@ -139,49 +140,15 @@
 <script>
 	{
 		class Text {
-			#raf = null;
-
-			#scroll(dy) {
-				if (this.#raf) return;
-				const speed = 100;
-				let last = null;
-				const tick = (ts) => {
-					if (last !== null)
-						this.el.scrollBy(0, (dy * speed * (ts - last)) / 1000);
-					last = ts;
-					this.#raf = requestAnimationFrame(tick);
-				};
-				this.#raf = requestAnimationFrame(tick);
-			}
-			#stop() {
-				cancelAnimationFrame(this.#raf);
-				this.#raf = null;
-			}
-
 			constructor(p) {
-				const { read, write } = p.universe.pin();
+				const state = p.universe.state();
 				this.el = p.universe.frame;
-				const saved = read().get('scroll');
-				if (saved) {
-					const restore = () => {
-						this.el.scrollTop = saved;
-						if (Math.abs(this.el.scrollTop - saved) > 1)
-							requestAnimationFrame(restore);
-					};
-					requestAnimationFrame(restore);
-				}
+				this.el.scrollTop = state.get('scroll') ?? 0;
 				this.el.addEventListener(
 					'scroll',
-					() => write('scroll', this.el.scrollTop),
+					() => state.set('scroll', this.el.scrollTop),
 					{ passive: true },
 				);
-				p.input.bind({
-					w: {
-						down: () => this.#scroll(-20),
-						up: () => this.#stop(),
-					},
-					s: { down: () => this.#scroll(20), up: () => this.#stop() },
-				});
 			}
 		}
 		new Text(pathless);

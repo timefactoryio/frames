@@ -3,21 +3,12 @@
 		display: flex;
 		flex-direction: column;
 		align-items: center;
-		height: 100%;
-		width: 100%;
 		text-align: center;
-		box-sizing: border-box;
-		overflow: hidden;
-		container-type: size;
-		padding: 2cqw;
 	}
 	.home .logo {
 		margin-top: auto;
 		width: 95cqw;
 		height: min(20cqh, 40cqw);
-		display: flex;
-		align-items: center;
-		justify-content: center;
 	}
 	.home .logo > * {
 		width: 100%;
@@ -29,7 +20,7 @@
 		white-space: nowrap;
 		overflow: hidden;
 		font-size: clamp(1rem, 5cqw, 3rem);
-		margin: 0 0 auto 0;
+		margin-bottom: auto;
 	}
 </style>
 
@@ -46,8 +37,8 @@
 					'.logo img[data-src]',
 				);
 				if (logoImg) {
-					p.source(logoImg.dataset.src).then(([[entry]]) => {
-						logoImg.src = p.url(entry);
+					p.source(logoImg.dataset.src, true).then(([url]) => {
+						logoImg.src = url;
 					});
 				}
 			}

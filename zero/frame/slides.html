@@ -22,21 +22,15 @@
 		const prefix = '{{.PREFIX}}';
 		class Slides {
 			constructor(p) {
-				const { read, write } = p.universe.pin();
-				this.p = p;
-				this.write = write;
+				this.state = p.universe.state();
 				this.img = p.universe.frame.querySelector('img');
 				this.entries = [];
-				this.index = read().get(prefix) || 0;
-				p.input.bind({
-					tap: {
-						left: () => this.show(this.index - 1),
-						right: () => this.show(this.index + 1),
-					},
-					a: { down: () => this.show(this.index - 1) },
-					d: { down: () => this.show(this.index + 1) },
-				});
-				p.source(prefix).then((entries) => {
+				this.index = this.state.get(prefix) ?? 0;
+				p.universe.input.x(
+					() => this.show(this.index - 1),
+					() => this.show(this.index + 1),
+				);
+				p.source(prefix, true).then((entries) => {
 					this.entries = entries;
 					if (this.entries.length) this.show(this.index);
 				});
@@ -46,8 +40,8 @@
 				this.index =
 					((n % this.entries.length) + this.entries.length) %
 					this.entries.length;
-				this.write(prefix, this.index);
-				this.img.src = this.p.url(this.entries[this.index]);
+				this.state.set(prefix, this.index);
+				this.img.src = this.entries[this.index];
 			}
 		}
 		new Slides(pathless);
