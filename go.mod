@@ -1,6 +1,6 @@
 module github.com/timefactoryio/frames
 
-go 1.27.0
+go 1.27.3
 
 require (
 	github.com/timefactoryio/markdown v0.0.5

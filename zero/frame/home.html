@@ -1,3 +1,8 @@
+<div class="home">
+	<div class="logo">{{.LOGO}}</div>
+	<h1>{{.HEADING}}</h1>
+</div>
+
 <style>
 	.home {
 		display: flex;
@@ -24,25 +29,20 @@
 	}
 </style>
 
-<div class="home">
-	<div class="logo">{{.LOGO}}</div>
-	<h1>{{.HEADING}}</h1>
-</div>
-
 <script>
 	{
 		class Home {
-			constructor(p) {
-				const logoImg = p.universe.frame.querySelector(
+			constructor() {
+				const img = pathless.frame.el.querySelector(
 					'.logo img[data-src]',
 				);
-				if (logoImg) {
-					p.source(logoImg.dataset.src, true).then(([url]) => {
-						logoImg.src = url;
+				if (img) {
+					pathless.source(img.dataset.src, true).then(([url]) => {
+						img.src = url;
 					});
 				}
 			}
 		}
-		new Home(pathless);
+		new Home();
 	}
 </script>

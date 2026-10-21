@@ -19,8 +19,6 @@ github.com/stretchr/objx v0.1.0/go.mod h1:HFkY916IF+rwdDfMAkV7OtwuqBVzrE8GR6GFx+
 github.com/stretchr/testify v1.7.0/go.mod h1:6Fq8oRcR53rry900zMqJjRRixrwX3KX962/h/Wwjteg=
 github.com/timefactoryio/markdown v0.0.5 h1:KYTXvnvqBpljwepJn+RIvxAmA7loiYmoqQYdD3WqtAM=
 github.com/timefactoryio/markdown v0.0.5/go.mod h1:ZsE9v+KxsBJk/NM6Rnv2WujV+tmXn8b5RBCuxRcXhLc=
-github.com/timefactoryio/pathless v0.10.13 h1:8ThWxVcePXPxLTw8BvOusgPYja6o6eZjHGsQ34D1imY=
-github.com/timefactoryio/pathless v0.10.13/go.mod h1:qKYolkdXZ6VlWp4c28wJ4DB8BAhgS4ukJiHooA7oGxA=
 github.com/yuin/goldmark v1.4.15/go.mod h1:6yULJ656Px+3vBD8DxQVa3kxgyrAnzto9xy5taEt/CY=
 github.com/yuin/goldmark v1.8.5 h1:r6N5afV5qj/5S4UTch8agZHJ8UxNCMwX7WjkkJam2NA=
 github.com/yuin/goldmark v1.8.5/go.mod h1:ip/1k0VRfGynBgxOz0yCqHrbZXhcjxyuS66Brc7iBKg=

@@ -10,6 +10,7 @@ func main() {
 	f := frames.NewFrames(pathless)
 	f.Home("https://zero.s3.timefactory.io/timefactory.svg", "the point of origin")
 	f.Text("../../pathless/mechanics.md")
+	f.Text("../../pathless/README.md")
 	f.Slides("https://zero.s3.timefactory.io/slides")
 	f.Keyboard()
 	f.Start()

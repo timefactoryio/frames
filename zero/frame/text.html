@@ -1,3 +1,5 @@
+<div class="text">{{.MARKDOWN}}</div>
+
 <style>
 	.text {
 		width: 100%;
@@ -135,18 +137,15 @@
 	}
 </style>
 
-<div class="text">{{.MARKDOWN}}</div>
-
 <script>
 	{
 		class Text {
-			constructor(p) {
-				const state = p.universe.state();
-				this.el = p.universe.frame;
-				this.el.scrollTop = state.get('scroll') ?? 0;
-				this.el.addEventListener(
+			constructor() {
+				const { el, state } = pathless.frame;
+				el.scrollTop = state.get('scroll') ?? 0;
+				el.addEventListener(
 					'scroll',
-					() => state.set('scroll', this.el.scrollTop),
+					() => state.set('scroll', el.scrollTop),
 					{ passive: true },
 				);
 			}

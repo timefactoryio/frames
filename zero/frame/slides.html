@@ -1,3 +1,5 @@
+<div class="slides"><img /></div>
+
 <style>
 	.slides {
 		display: flex;
@@ -15,35 +17,30 @@
 	}
 </style>
 
-<div class="slides"><img /></div>
-
 <script>
-	{
-		const prefix = '{{.PREFIX}}';
-		class Slides {
-			constructor(p) {
-				this.state = p.universe.state();
-				this.img = p.universe.frame.querySelector('img');
-				this.entries = [];
-				this.index = this.state.get(prefix) ?? 0;
-				p.universe.input.x(
-					() => this.show(this.index - 1),
-					() => this.show(this.index + 1),
-				);
-				p.source(prefix, true).then((entries) => {
-					this.entries = entries;
-					if (this.entries.length) this.show(this.index);
-				});
-			}
-			show(n) {
-				if (!this.entries.length) return;
-				this.index =
-					((n % this.entries.length) + this.entries.length) %
-					this.entries.length;
-				this.state.set(prefix, this.index);
-				this.img.src = this.entries[this.index];
-			}
+	new (class Slides {
+		prefix = '{{.PREFIX}}';
+		frame = pathless.frame;
+		img = this.frame.el.querySelector('img');
+		entries = [];
+		index = this.frame.state.get(this.prefix) ?? 0;
+
+		constructor() {
+			pathless.x(
+				() => this.show(this.index - 1),
+				() => this.show(this.index + 1),
+			);
+			pathless.source(this.prefix, true).then((entries) => {
+				this.entries = entries;
+				this.show();
+			});
 		}
-		new Slides(pathless);
-	}
+		show(index = this.index) {
+			const { length } = this.entries;
+			if (!length) return;
+			this.index = ((index % length) + length) % length;
+			this.frame.state.set(this.prefix, this.index);
+			this.img.src = this.entries[this.index];
+		}
+	})();
 </script>
