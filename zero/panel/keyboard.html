@@ -1,4 +1,6 @@
-<div class="keyboard"></div>
+<div class="keyboard">
+	<button type="button" aria-label="Next layout"></button>
+</div>
 
 <style>
 	.keyboard {
@@ -53,41 +55,42 @@
 			})();
 
 			constructor() {
-				const { el } = pathless.frame;
+				const { space, el } = pathless.frame();
 				this.el = el;
-				this.el.addEventListener('pointerdown', (event) => {
-					if (
-						!event.isPrimary ||
-						event.button !== 0 ||
-						!event.target.closest('button')
-					)
-						return;
-					this.advance();
-				});
-				this.el.addEventListener('click', (event) => {
-					if (event.detail === 0 && event.target.closest('button'))
-						this.advance();
-				});
+				this.button = el.querySelector('button');
+				pathless.click(this.button, () => this.advance());
 				pathless.x(
 					() => this.rotate(-1),
 					() => this.rotate(1),
 				);
 
-				this.update(pathless.get());
+				const observer = new MutationObserver(() => {
+					if (!this.el.isConnected) return observer.disconnect();
+					this.update();
+				});
+				observer.observe(pathless.el, {
+					attributes: true,
+					attributeFilter: ['data-layout', 'data-variant'],
+				});
+				observer.observe(space, { childList: true });
+				this.update();
 			}
 
 			advance() {
-				pathless.layout((pathless.get('layout') + 1) % 3);
+				pathless.layout((Number(pathless.el.dataset.layout) + 1) % 3);
 			}
 
 			rotate(direction) {
-				const layout = pathless.get('layout');
-				const variant = pathless.get('variant');
-				if (layout !== 0) pathless.layout(layout, variant + direction);
+				const layout = Number(pathless.el.dataset.layout);
+				if (layout === 0) return;
+				const steps = direction < 0 ? 2 ** layout - 1 : 1;
+				for (let step = 0; step < steps; step++)
+					pathless.layout(layout);
 			}
 
-			update({ layout, variant }) {
-				this.el.innerHTML = `<button type="button" aria-label="Next layout">${Keyboard.#svgs[layout][variant]}</button>`;
+			update() {
+				const { layout, variant } = pathless.el.dataset;
+				this.button.innerHTML = Keyboard.#svgs[layout][variant];
 			}
 		}
 		pathless.keyboard = new Keyboard();

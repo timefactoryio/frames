@@ -15,11 +15,6 @@
 		scrollbar-width: none;
 		touch-action: pan-y;
 	}
-	.text,
-	.text * {
-		user-select: text;
-		-webkit-user-select: text;
-	}
 	.text::-webkit-scrollbar {
 		display: none;
 	}
@@ -98,7 +93,6 @@
 		overflow-x: auto;
 		overscroll-behavior-x: contain;
 		scrollbar-width: none;
-		touch-action: pan-x;
 		background: #111;
 		border: 1px solid #ffffff18;
 		border-radius: 0.4em;
@@ -141,7 +135,7 @@
 	{
 		class Text {
 			constructor() {
-				const { el, state } = pathless.frame;
+				const { el, state } = pathless.frame();
 				el.scrollTop = state.get('scroll') ?? 0;
 				el.addEventListener(
 					'scroll',
@@ -150,6 +144,6 @@
 				);
 			}
 		}
-		new Text(pathless);
+		new Text();
 	}
 </script>

@@ -33,11 +33,15 @@
 	{
 		class Home {
 			constructor() {
-				const img = pathless.frame.el.querySelector(
-					'.logo img[data-src]',
-				);
+				const { el, state } = pathless.frame();
+				const img = el.querySelector('.logo img[data-src]');
 				if (img) {
-					pathless.source(img.dataset.src, true).then(([url]) => {
+					const key = `logo:${img.dataset.src}`;
+					if (!state.has(key))
+						state.set(key, pathless.source(img.dataset.src).then(([entry]) =>
+							URL.createObjectURL(new Blob([entry.data], { type: entry.meta.type })),
+						));
+					state.get(key).then((url) => {
 						img.src = url;
 					});
 				}

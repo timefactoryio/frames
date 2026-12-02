@@ -12,6 +12,7 @@ import (
 	"github.com/timefactoryio/frames/zero/panel"
 	"github.com/timefactoryio/markdown"
 	"github.com/timefactoryio/pathless"
+	"github.com/timefactoryio/pathless/zero"
 )
 
 type Fx struct {
@@ -37,9 +38,7 @@ func (f *Fx) Home(logo, heading string) {
 	}); err != nil {
 		panic(err)
 	}
-	if err := f.pathless.Frame(buf.String()); err != nil {
-		panic(err)
-	}
+	f.pathless.Frames(&zero.One{Meta: map[string]string{"type": "text/html", "tag": "frame"}, Data: buf.Bytes()})
 }
 
 func (f *Fx) logo(path string) template.HTML {
@@ -50,14 +49,15 @@ func (f *Fx) logo(path string) template.HTML {
 
 	if strings.EqualFold(ext, ".svg") {
 		if entries, err := f.pathless.Input(path); err == nil && len(entries) == 1 &&
-			entries[0].Type == "image/svg+xml" {
+			entries[0].Meta["type"] == "image/svg+xml" {
 			return template.HTML(string(entries[0].Data))
 		}
 	}
 
 	if !remote {
-		if entries, err := f.pathless.Input(path, true); err == nil && len(entries) == 1 {
-			name := entries[0].Name
+		if entries, err := f.pathless.Input(path); err == nil && len(entries) == 1 {
+			f.pathless.Output(entries)
+			name := entries[0].Meta["name"]
 			return template.HTML(fmt.Sprintf(
 				`<img data-src="%s" alt="%s">`,
 				html.EscapeString(name),
@@ -92,28 +92,25 @@ func (f *Fx) Text(path string) {
 	}); err != nil {
 		panic(err)
 	}
-	if err := f.pathless.Frame(buf.String()); err != nil {
-		panic(err)
-	}
+	f.pathless.Frames(&zero.One{Meta: map[string]string{"type": "text/html", "tag": "frame"}, Data: buf.Bytes()})
 }
 
 func (f *Fx) Slides(dir string) {
-	_, err := f.pathless.Input(dir, true)
+	entries, err := f.pathless.Input(dir)
 	if err != nil {
 		panic(err)
 	}
-	base := filepath.Base(dir)
+	f.pathless.Output(entries)
+	base := entries[0].Meta["name"]
 	tmpl := template.Must(template.New("slides").Parse(f.frame.Slides))
 	var buf bytes.Buffer
 	if err := tmpl.Execute(&buf, map[string]string{"PREFIX": base}); err != nil {
 		panic(err)
 	}
-	if err := f.pathless.Frame(buf.String()); err != nil {
-		panic(err)
-	}
+	f.pathless.Frames(&zero.One{Meta: map[string]string{"type": "text/html", "tag": "frame"}, Data: buf.Bytes()})
 }
 
 // Keyboard builds the default keyboard panel frame from Zero's embedded panel HTML.
 func (f *Fx) Keyboard() {
-	f.pathless.Frame(f.panel.Keyboard, true)
+	f.pathless.Frames(&zero.One{Meta: map[string]string{"type": "text/html", "tag": "panel"}, Data: []byte(f.panel.Keyboard)})
 }

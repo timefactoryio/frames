@@ -8,19 +8,19 @@
 		width: 100%;
 		height: 100%;
 		overflow: hidden;
-		touch-action: none;
 	}
 	.slides img {
 		max-width: 95cqw;
 		max-height: 95cqh;
 		object-fit: contain;
+		touch-action: none;
 	}
 </style>
 
 <script>
 	new (class Slides {
 		prefix = '{{.PREFIX}}';
-		frame = pathless.frame;
+		frame = pathless.frame();
 		img = this.frame.el.querySelector('img');
 		entries = [];
 		index = this.frame.state.get(this.prefix) ?? 0;
@@ -30,7 +30,16 @@
 				() => this.show(this.index - 1),
 				() => this.show(this.index + 1),
 			);
-			pathless.source(this.prefix, true).then((entries) => {
+			const key = `slides:${this.prefix}`;
+			if (!this.frame.state.has(key))
+				this.frame.state.set(key, pathless.source(this.prefix).then((entries) =>
+					entries
+						.filter((entry) => entry.meta.type?.startsWith('image/'))
+						.map((entry) => URL.createObjectURL(
+							new Blob([entry.data], { type: entry.meta.type }),
+						)),
+				));
+			this.frame.state.get(key).then((entries) => {
 				this.entries = entries;
 				this.show();
 			});
