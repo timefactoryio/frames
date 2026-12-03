@@ -30,17 +30,10 @@
 				() => this.show(this.index - 1),
 				() => this.show(this.index + 1),
 			);
-			const key = `slides:${this.prefix}`;
-			if (!this.frame.state.has(key))
-				this.frame.state.set(key, pathless.source(this.prefix).then((entries) =>
-					entries
-						.filter((entry) => entry.meta.type?.startsWith('image/'))
-						.map((entry) => URL.createObjectURL(
-							new Blob([entry.data], { type: entry.meta.type }),
-						)),
-				));
-			this.frame.state.get(key).then((entries) => {
-				this.entries = entries;
+			pathless.source(this.prefix, true).then((entries) => {
+				this.entries = entries.filter((entry) =>
+					entry.meta.type?.startsWith('image/'),
+				);
 				this.show();
 			});
 		}
@@ -49,7 +42,7 @@
 			if (!length) return;
 			this.index = ((index % length) + length) % length;
 			this.frame.state.set(this.prefix, this.index);
-			this.img.src = this.entries[this.index];
+			this.img.src = this.entries[this.index].url;
 		}
 	})();
 </script>

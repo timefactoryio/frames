@@ -1,149 +1,147 @@
 <div class="text">{{.MARKDOWN}}</div>
 
 <style>
-	.text {
-		width: 100%;
-		height: 100%;
-		overflow: hidden auto;
-		padding: clamp(0.5rem, 2cqw, 2rem);
-		color: #f3f3f3;
-		font-size: 1rem;
-		line-height: 1.65;
-		text-align: left;
-		overflow-wrap: break-word;
-		overscroll-behavior-y: contain;
-		scrollbar-width: none;
-		touch-action: pan-y;
-	}
-	.text::-webkit-scrollbar {
-		display: none;
-	}
-	.text > * + * {
-		margin-top: 1em;
-	}
-	.text > :is(h1, h2, h3, h4):not(:first-child) {
-		margin-top: 1.5em;
-	}
-	.text :is(p, li, blockquote) {
-		text-wrap: pretty;
-	}
-	.text a {
-		color: #9ecbff;
-		text-decoration: underline;
-		text-underline-offset: 0.15em;
-	}
-	.text strong {
-		color: #fff;
-	}
-	.text em {
-		color: #ccc;
-	}
-	.text h1,
-	.text h2,
-	.text h3,
-	.text h4 {
-		line-height: 1.2;
-		margin: 1.5em 0 0.5em;
-		text-wrap: balance;
-	}
-	.text h1 {
-		font-size: 2em;
-	}
-	.text h2 {
-		font-size: 1.5em;
-	}
-	.text h3 {
-		font-size: 1.2em;
-	}
-	.text blockquote {
-		border-left: 3px solid #ffffff33;
-		padding: 0.5em 1em;
-		color: #aaa;
-		font-style: italic;
-	}
-	.text :is(ul, ol) {
-		padding-left: 1.5em;
-	}
-	.text li + li {
-		margin-top: 0.35em;
-	}
-	.text img {
-		display: block;
-		max-width: 100%;
-		max-height: 60cqh;
-		margin-inline: auto;
-		border-radius: 0.4em;
-	}
-	.text hr {
-		border: none;
-		border-top: 1px solid #ffffff22;
-	}
-	.text code {
-		font-family: 'Fira Mono', 'Consolas', monospace;
-		overflow-wrap: anywhere;
-	}
-	.text code:not(pre code) {
-		border: 1px solid #ffffff58;
-		padding: 0.1em 0.3em;
-		border-radius: 0.3em;
-		font-size: 0.95em;
-	}
-	.text pre {
-		width: 100%;
-		overflow-x: auto;
-		overscroll-behavior-x: contain;
-		scrollbar-width: none;
-		background: #111;
-		border: 1px solid #ffffff18;
-		border-radius: 0.4em;
-		padding: clamp(0.5rem, 1.5cqw, 1rem);
-		font-size: 0.9em;
-		line-height: 1.5;
-	}
-	.text pre::-webkit-scrollbar {
-		display: none;
-	}
-	.text pre code {
-		display: block;
-		font-size: inherit;
-		white-space: pre-wrap;
-	}
-	.text table {
-		width: 100%;
-		border-collapse: collapse;
-		font-size: 0.9em;
-	}
-	.text th,
-	.text td {
-		border: 1px solid #333;
-		padding: 0.55em;
-		vertical-align: middle;
-		overflow-wrap: anywhere;
-	}
-	.text th {
-		background: #232323;
-	}
-	.text tr:nth-child(even) td {
-		background: #181818;
-	}
-	.text tr:hover td {
-		background: #232323;
-	}
+  .text {
+    width: 100%;
+    height: 100%;
+    overflow: hidden auto;
+    padding: clamp(0.5rem, 2cqw, 2rem);
+    color: #f3f3f3;
+    font-size: 1rem;
+    line-height: 1.65;
+    text-align: left;
+    overflow-wrap: break-word;
+    overscroll-behavior-y: contain;
+    scrollbar-width: none;
+    touch-action: pan-y;
+  }
+  .text::-webkit-scrollbar {
+    display: none;
+  }
+  .text > * + * {
+    margin-top: 1em;
+  }
+  .text > :is(h1, h2, h3, h4):not(:first-child) {
+    margin-top: 1.5em;
+  }
+  .text :is(p, li, blockquote) {
+    text-wrap: pretty;
+  }
+  .text a {
+    color: #9ecbff;
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
+  }
+  .text strong {
+    color: #fff;
+  }
+  .text em {
+    color: #ccc;
+  }
+  .text h1,
+  .text h2,
+  .text h3,
+  .text h4 {
+    line-height: 1.2;
+    margin: 1.5em 0 0.5em;
+    text-wrap: balance;
+  }
+  .text h1 {
+    font-size: 2em;
+  }
+  .text h2 {
+    font-size: 1.5em;
+  }
+  .text h3 {
+    font-size: 1.2em;
+  }
+  .text blockquote {
+    border-left: 3px solid #ffffff33;
+    padding: 0.5em 1em;
+    color: #aaa;
+    font-style: italic;
+  }
+  .text :is(ul, ol) {
+    padding-left: 1.5em;
+  }
+  .text li + li {
+    margin-top: 0.35em;
+  }
+  .text img {
+    display: block;
+    max-width: 100%;
+    max-height: 60cqh;
+    margin-inline: auto;
+    border-radius: 0.4em;
+  }
+  .text hr {
+    border: none;
+    border-top: 1px solid #ffffff22;
+  }
+  .text code {
+    font-family: "Fira Mono", "Consolas", monospace;
+    overflow-wrap: anywhere;
+  }
+  .text code:not(pre code) {
+    border: 1px solid #ffffff58;
+    padding: 0.1em 0.3em;
+    border-radius: 0.3em;
+    font-size: 0.95em;
+  }
+  .text pre {
+    width: 100%;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    background: #111;
+    border: 1px solid #ffffff18;
+    border-radius: 0.4em;
+    padding: clamp(0.5rem, 1.5cqw, 1rem);
+    font-size: 0.9em;
+    line-height: 1.5;
+  }
+  .text pre::-webkit-scrollbar {
+    display: none;
+  }
+  .text pre code {
+    display: block;
+    font-size: inherit;
+    white-space: pre-wrap;
+  }
+  .text table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9em;
+  }
+  .text th,
+  .text td {
+    border: 1px solid #333;
+    padding: 0.55em;
+    vertical-align: middle;
+    overflow-wrap: anywhere;
+  }
+  .text th {
+    background: #232323;
+  }
+  .text tr:nth-child(even) td {
+    background: #181818;
+  }
+  .text tr:hover td {
+    background: #232323;
+  }
 </style>
 
 <script>
-	{
-		class Text {
-			constructor() {
-				const { el, state } = pathless.frame();
-				el.scrollTop = state.get('scroll') ?? 0;
-				el.addEventListener(
-					'scroll',
-					() => state.set('scroll', el.scrollTop),
-					{ passive: true },
-				);
-			}
-		}
-		new Text();
-	}
+  {
+    class Text {
+      constructor() {
+        const { el, state } = pathless.frame();
+        el.scrollTop = state.get("scroll") ?? 0;
+        el.addEventListener("scroll", () => state.set("scroll", el.scrollTop), {
+          passive: true,
+        });
+      }
+    }
+    new Text();
+  }
 </script>

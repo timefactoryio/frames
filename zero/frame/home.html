@@ -1,52 +1,47 @@
 <div class="home">
-	<div class="logo">{{.LOGO}}</div>
-	<h1>{{.HEADING}}</h1>
+  <div class="logo">{{.LOGO}}</div>
+  <h1>{{.HEADING}}</h1>
 </div>
 
 <style>
-	.home {
-		display: flex;
-		flex-direction: column;
-		align-items: center;
-		text-align: center;
-	}
-	.home .logo {
-		margin-top: auto;
-		width: 95cqw;
-		height: min(20cqh, 40cqw);
-	}
-	.home .logo > * {
-		width: 100%;
-		height: 100%;
-		object-fit: contain;
-	}
-	.home h1 {
-		width: 80cqw;
-		white-space: nowrap;
-		overflow: hidden;
-		font-size: clamp(1rem, 5cqw, 3rem);
-		margin-bottom: auto;
-	}
+  .home {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+  .home .logo {
+    margin-top: auto;
+    width: 95cqw;
+    height: min(20cqh, 40cqw);
+  }
+  .home .logo > * {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+  .home h1 {
+    width: 80cqw;
+    white-space: nowrap;
+    overflow: hidden;
+    font-size: clamp(1rem, 5cqw, 3rem);
+    margin-bottom: auto;
+  }
 </style>
 
 <script>
-	{
-		class Home {
-			constructor() {
-				const { el, state } = pathless.frame();
-				const img = el.querySelector('.logo img[data-src]');
-				if (img) {
-					const key = `logo:${img.dataset.src}`;
-					if (!state.has(key))
-						state.set(key, pathless.source(img.dataset.src).then(([entry]) =>
-							URL.createObjectURL(new Blob([entry.data], { type: entry.meta.type })),
-						));
-					state.get(key).then((url) => {
-						img.src = url;
-					});
-				}
-			}
-		}
-		new Home();
-	}
+  {
+    class Home {
+      constructor() {
+        const { el } = pathless.frame();
+        const img = el.querySelector(".logo img[data-src]");
+        if (img) {
+          pathless.source(img.dataset.src).then(([entry]) => {
+            img.src = entry.url;
+          });
+        }
+      }
+    }
+    new Home();
+  }
 </script>
