@@ -4,113 +4,121 @@ import (
 	"bytes"
 	"fmt"
 	"html"
-	"html/template"
+	"mime"
 	"path/filepath"
+	"strconv"
 	"strings"
 
-	"github.com/timefactoryio/frames/zero/frame"
-	"github.com/timefactoryio/frames/zero/panel"
+	templates "github.com/timefactoryio/frames/zero"
 	"github.com/timefactoryio/markdown"
 	"github.com/timefactoryio/pathless"
-	"github.com/timefactoryio/pathless/zero"
 )
 
 type Fx struct {
 	pathless *pathless.Pathless
-	frame    *frame.Frames
-	panel    *panel.Panels
 }
 
 func NewFx(p *pathless.Pathless) *Fx {
-	return &Fx{
-		pathless: p,
-		frame:    frame.NewFrames(),
-		panel:    panel.NewPanels(),
-	}
+	return &Fx{pathless: p}
 }
 
-func (f *Fx) Home(logo, heading string) {
-	tmpl := template.Must(template.New("home").Parse(f.frame.Home))
-	var buf bytes.Buffer
-	if err := tmpl.Execute(&buf, map[string]any{
-		"LOGO":    f.logo(logo),
-		"HEADING": heading,
-	}); err != nil {
-		panic(err)
+func (f *Fx) Home(logo, heading string) error {
+	frame, err := templates.Frame("frame/home.html")
+	if err != nil {
+		return err
 	}
-	f.pathless.Frames(&zero.One{Meta: map[string]string{"type": "text/html", "tag": "frame"}, Data: buf.Bytes()})
+	markup, err := f.logo(logo)
+	if err != nil {
+		return err
+	}
+	frame.Meta[".logo"] = markup
+	frame.Meta[".heading"] = heading
+	f.pathless.Frames(frame)
+	return nil
 }
 
-func (f *Fx) logo(path string) template.HTML {
+func (f *Fx) logo(path string) (string, error) {
 	remote := strings.HasPrefix(path, "http://") ||
 		strings.HasPrefix(path, "https://")
 	ext := filepath.Ext(path)
 	alt := strings.TrimSuffix(filepath.Base(path), ext)
 
-	if strings.EqualFold(ext, ".svg") {
-		if entries, err := f.pathless.Input(path); err == nil && len(entries) == 1 &&
-			entries[0].Meta["type"] == "image/svg+xml" {
-			return template.HTML(string(entries[0].Data))
-		}
+	if remote && !strings.EqualFold(ext, ".svg") {
+		return fmt.Sprintf(
+			`<img src="%s" alt="%s">`,
+			html.EscapeString(path),
+			html.EscapeString(alt),
+		), nil
 	}
-
+	entries, err := f.pathless.Input(path)
+	if err != nil {
+		return "", err
+	}
+	if len(entries) != 1 {
+		return "", fmt.Errorf("logo %q: expected one entry, got %d", path, len(entries))
+	}
+	if typ, _, err := mime.ParseMediaType(entries[0].Meta["type"]); err == nil && typ == "image/svg+xml" {
+		return string(entries[0].Data), nil
+	}
 	if !remote {
-		if entries, err := f.pathless.Input(path); err == nil && len(entries) == 1 {
-			f.pathless.Output(entries)
-			name := entries[0].Meta["name"]
-			return template.HTML(fmt.Sprintf(
-				`<img data-src="%s" alt="%s">`,
-				html.EscapeString(name),
-				html.EscapeString(alt),
-			))
-		}
+		f.pathless.Output(entries)
+		return fmt.Sprintf(
+			`<img data-src="%s" alt="%s">`,
+			html.EscapeString(entries[0].Meta["name"]),
+			html.EscapeString(alt),
+		), nil
 	}
 
-	return template.HTML(fmt.Sprintf(
+	return fmt.Sprintf(
 		`<img src="%s" alt="%s">`,
 		html.EscapeString(path),
 		html.EscapeString(alt),
-	))
+	), nil
 }
 
-func (f *Fx) Text(path string) {
+func (f *Fx) Text(path string) error {
+	frame, err := templates.Frame("frame/text.html")
+	if err != nil {
+		return err
+	}
 	text, err := f.pathless.Input(path)
 	if err != nil {
-		panic(err)
+		return err
 	}
 	if len(text) != 1 {
-		panic(fmt.Errorf("text %q: expected one entry, got %d", path, len(text)))
+		return fmt.Errorf("text %q: expected one entry, got %d", path, len(text))
 	}
 	var md bytes.Buffer
 	if err := markdown.New("").Convert(text[0].Data, &md); err != nil {
-		panic(err)
+		return err
 	}
-	tmpl := template.Must(template.New("text").Parse(f.frame.Text))
-	var buf bytes.Buffer
-	if err := tmpl.Execute(&buf, map[string]any{
-		"MARKDOWN": template.HTML(md.String()),
-	}); err != nil {
-		panic(err)
-	}
-	f.pathless.Frames(&zero.One{Meta: map[string]string{"type": "text/html", "tag": "frame"}, Data: buf.Bytes()})
+	frame.Meta[".markdown"] = md.String()
+	f.pathless.Frames(frame)
+	return nil
 }
 
-func (f *Fx) Slides(dir string) {
+func (f *Fx) Slides(dir string) error {
+	frame, err := templates.Frame("frame/slides.html")
+	if err != nil {
+		return err
+	}
 	entries, err := f.pathless.Input(dir)
 	if err != nil {
-		panic(err)
+		return err
 	}
 	f.pathless.Output(entries)
-	base := entries[0].Meta["name"]
-	tmpl := template.Must(template.New("slides").Parse(f.frame.Slides))
-	var buf bytes.Buffer
-	if err := tmpl.Execute(&buf, map[string]string{"PREFIX": base}); err != nil {
-		panic(err)
-	}
-	f.pathless.Frames(&zero.One{Meta: map[string]string{"type": "text/html", "tag": "frame"}, Data: buf.Bytes()})
+	frame.Meta[".prefix"] = strconv.Quote(entries[0].Meta["name"])
+	f.pathless.Frames(frame)
+	return nil
 }
 
 // Keyboard builds the default keyboard panel frame from Zero's embedded panel HTML.
-func (f *Fx) Keyboard() {
-	f.pathless.Frames(&zero.One{Meta: map[string]string{"type": "text/html", "tag": "panel"}, Data: []byte(f.panel.Keyboard)})
+func (f *Fx) Keyboard() error {
+	frame, err := templates.Frame("panel/keyboard.html")
+	if err != nil {
+		return err
+	}
+	frame.Meta["tag"] = "panel"
+	f.pathless.Frames(frame)
+	return nil
 }

@@ -19,7 +19,7 @@
 
 <script>
 	new (class Slides {
-		prefix = '{{.PREFIX}}';
+		prefix = {{.prefix}};
 		frame = pathless.frame();
 		img = this.frame.el.querySelector('img');
 		entries = [];

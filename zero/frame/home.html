@@ -1,6 +1,6 @@
 <div class="home">
-  <div class="logo">{{.LOGO}}</div>
-  <h1>{{.HEADING}}</h1>
+  <div class="logo">{{.logo}}</div>
+  <h1>{{.heading}}</h1>
 </div>
 
 <style>
@@ -36,7 +36,7 @@
         const { el } = pathless.frame();
         const img = el.querySelector(".logo img[data-src]");
         if (img) {
-          pathless.source(img.dataset.src).then(([entry]) => {
+          pathless.source(img.dataset.src, true).then(([entry]) => {
             img.src = entry.url;
           });
         }
