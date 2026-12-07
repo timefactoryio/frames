@@ -109,7 +109,8 @@
     white-space: pre-wrap;
   }
   .text table {
-    width: 100%;
+    width: auto;
+    max-width: 100%;
     border-collapse: collapse;
     font-size: 0.9em;
   }
@@ -118,7 +119,15 @@
     border: 1px solid #333;
     padding: 0.55em;
     vertical-align: middle;
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
+  }
+  .text table code {
+    overflow-wrap: break-word;
+  }
+  .text th:first-child,
+  .text td:first-child {
+    max-width: 50%;
+    text-align: center;
   }
   .text th {
     background: #232323;

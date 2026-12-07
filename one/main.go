@@ -13,7 +13,7 @@ func main() {
 	if err := f.Home("https://zero.s3.timefactory.io/timefactory.svg", "the point of origin"); err != nil {
 		log.Fatal(err)
 	}
-	for _, path := range []string{"../../pathless/README.md", "../../pathless/define.md", "../../pathless/mechanics.md"} {
+	for _, path := range []string{"https://raw.githubusercontent.com/timefactoryio/pathless/refs/heads/main/README.md", "https://raw.githubusercontent.com/timefactoryio/pathless/refs/heads/main/define.md", "https://raw.githubusercontent.com/timefactoryio/pathless/refs/heads/main/mechanics.md"} {
 		if err := f.Text(path); err != nil {
 			log.Fatal(err)
 		}
@@ -22,6 +22,6 @@ func main() {
 		log.Fatal(err)
 	}
 	// f.Slides("https://zero.s3.timefactory.io/slides")
-	// f.Keyboard()
+	f.Keyboard()
 	f.Start()
 }
