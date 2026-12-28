@@ -1,5 +1,7 @@
 <div class="keyboard">
-  <button type="button" aria-label="Next layout"></button>
+  <button class="variant" type="button" aria-label="Previous variant"></button>
+  <button class="layout" type="button" aria-label="Next layout"></button>
+  <button class="variant" type="button" aria-label="Next variant"></button>
 </div>
 
 <style>
@@ -7,18 +9,26 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 0.2em;
+    padding: 0.2em 10%; /* Leave the bottom-corner gestures outside the buttons. */
     width: 100%;
     height: 100%;
     touch-action: none;
   }
   .keyboard button {
     height: 100%;
-    max-width: 100%;
+    min-width: 0;
     padding: 0;
     border: 0;
     background: none;
     cursor: pointer;
+  }
+  .keyboard .layout {
+    flex: none;
+    aspect-ratio: 880 / 596;
+    max-width: 60%;
+  }
+  .keyboard .variant {
+    flex: 1;
   }
   .keyboard svg {
     width: 100%;
@@ -34,6 +44,8 @@
 <script>
   {
     class Keyboard {
+      static #variants = [["x"], ["y", "yy"], ["z", "zz", "zzz", "zzzz"]];
+
       static #svgs = (() => {
         const el = (inner) =>
           `<svg viewBox="0 0 880 596"><rect width="860" height="576" x="10" y="10" fill="none" stroke="#00f" rx="16"/>${inner}</svg>`;
@@ -52,8 +64,11 @@
       constructor() {
         const { space, el } = pathless.frame();
         this.el = el;
-        this.button = el.querySelector("button");
+        this.button = el.querySelector(".layout");
+        const [previous, next] = el.querySelectorAll(".variant");
         pathless.click(this.button, () => this.advance());
+        pathless.click(previous, () => this.rotate(-1));
+        pathless.click(next, () => this.rotate(1));
         pathless.x(
           () => this.rotate(-1),
           () => this.rotate(1),
@@ -71,26 +86,31 @@
         this.update();
       }
 
+      #current() {
+        const name = pathless.el.className;
+        for (const [layout, variants] of Keyboard.#variants.entries()) {
+          const variant = variants.indexOf(name);
+          if (variant !== -1) return [layout, variant];
+        }
+        throw new Error(`Unknown Pathless layout class: ${name}`);
+      }
+
       advance() {
-        const [layout] = pathless.layout;
-        if (layout === null) pathless.two();
-        else if (layout < 2) pathless.three();
-        else pathless.one(pathless.spaces[0]);
+        const [layout] = this.#current();
+        const next = (layout + 1) % Keyboard.#variants.length;
+        if (next === 0) pathless.layout(0, pathless.spaces[0]);
+        else pathless.layout(next);
       }
 
       rotate(direction) {
-        const [layout] = pathless.layout;
-        if (layout === null) return;
-        const steps = layout >= 2 && direction < 0 ? 3 : 1;
-        for (let step = 0; step < steps; step++)
-          if (layout < 2) pathless.two();
-          else pathless.three();
+        const [layout] = this.#current();
+        if (layout === 0) return;
+        const steps = direction < 0 ? Keyboard.#variants[layout].length - 1 : 1;
+        for (let step = 0; step < steps; step++) pathless.layout(layout);
       }
 
       update() {
-        const [index] = pathless.layout;
-        const layout = index === null ? 0 : index < 2 ? 1 : 2;
-        const variant = index === null ? 0 : index < 2 ? index : index - 2;
+        const [layout, variant] = this.#current();
         this.button.innerHTML = Keyboard.#svgs[layout][variant];
       }
     }

@@ -1,4 +1,4 @@
-<div class="slides"><img /></div>
+<div class="slides" data-source="{{.}}"><img /></div>
 
 <style>
 	.slides {
@@ -19,18 +19,18 @@
 
 <script>
 	new (class Slides {
-		prefix = {{.prefix}};
 		frame = pathless.frame();
+		source = this.frame.el.dataset.source;
 		img = this.frame.el.querySelector('img');
 		entries = [];
-		index = this.frame.state.get(this.prefix) ?? 0;
+		index = this.frame.state.get(this.source) ?? 0;
 
 		constructor() {
 			pathless.x(
 				() => this.show(this.index - 1),
 				() => this.show(this.index + 1),
 			);
-			pathless.source(this.prefix, true).then((entries) => {
+			pathless.source(this.source, true).then((entries) => {
 				this.entries = entries.filter((entry) =>
 					entry.meta.type?.startsWith('image/'),
 				);
@@ -41,7 +41,7 @@
 			const { length } = this.entries;
 			if (!length) return;
 			this.index = ((index % length) + length) % length;
-			this.frame.state.set(this.prefix, this.index);
+			this.frame.state.set(this.source, this.index);
 			this.img.src = this.entries[this.index].url;
 		}
 	})();
